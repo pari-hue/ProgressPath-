@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ProgressPath</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="profile">
+        <h2 id="username">✨ Guest</h2>
+        <p>Welcome back!</p>
+    </div>
+
+    <h1>🌸 ProgressPath</h1>
+
+    <!-- LOGIN BUTTON -->
+    <button id="loginBtn">🔐 Login with Google</button>
+
+    <p id="quote"></p>
+
+    <h3 id="progress">0/0 Tasks Done</h3>
+
+    <div class="input-area">
+        <input type="text" id="taskInput" placeholder="Enter a task">
+        <input type="date" id="dueDate">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+</div>
+
+<script src="script.js"></script>
+
+<!-- FIREBASE (IMPORTANT) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_DOMAIN",
+    projectId: "YOUR_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const provider = new GoogleAuthProvider();
+
+  // LOGIN BUTTON
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    signInWithPopup(auth, provider)
+      .then((result) => {
+        const user = result.user;
+
+        document.getElementById("username").textContent =
+          "✨ " + user.displayName;
+
+        localStorage.setItem("username", user.displayName);
+      })
+      .catch((err) => console.log(err));
+  });
+
+  // AUTO LOGIN
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById("username").textContent =
+        "✨ " + user.displayName;
+    }
+  });
+</script>
+
+</body>
+</html>
